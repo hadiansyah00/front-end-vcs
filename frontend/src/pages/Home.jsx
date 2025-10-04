@@ -6,9 +6,11 @@ import { Separator } from '../components/ui/separator';
 import { Input } from '../components/ui/input';
 import { Textarea } from '../components/ui/textarea';
 import { Label } from '../components/ui/label';
-import { Target, Palette, Globe, Share2, Star, MapPin, Mail, Phone, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Target, Palette, Globe, Share2, Star, MapPin, Mail, Phone, ChevronLeft, ChevronRight, ArrowRight, ExternalLink } from 'lucide-react';
 import { mockData } from '../mock/data';
+import { recentArticles } from '../mock/blogData';
 import WhatsAppChat from '../components/WhatsAppChat';
+import { Link } from 'react-router-dom';
 
 const iconMap = {
   target: Target,
@@ -79,6 +81,7 @@ export const Home = () => {
             <a href="#home" className="text-gray-700 hover:text-[#E50914] transition-colors">Beranda</a>
             <a href="#services" className="text-gray-700 hover:text-[#E50914] transition-colors">Layanan</a>
             <a href="#portfolio" className="text-gray-700 hover:text-[#E50914] transition-colors">Portofolio</a>
+            <Link to="/blog" className="text-gray-700 hover:text-[#E50914] transition-colors">Blog</Link>
             <a href="#about" className="text-gray-700 hover:text-[#E50914] transition-colors">Tentang</a>
             <a href="#contact" className="text-gray-700 hover:text-[#E50914] transition-colors">Kontak</a>
           </nav>
@@ -166,33 +169,100 @@ export const Home = () => {
             {mockData.portfolio.map((item, index) => (
               <Card 
                 key={item.id} 
-                className="animate-on-scroll overflow-hidden border-0 shadow-lg hover:shadow-2xl transition-all duration-500 group"
+                className="animate-on-scroll overflow-hidden border-0 shadow-lg hover:shadow-2xl transition-all duration-500 group cursor-pointer"
                 style={{animationDelay: `${index * 200}ms`}}
               >
-                <div className="relative overflow-hidden">
-                  <img 
-                    src={item.image} 
-                    alt={item.title}
-                    className="w-full h-64 object-cover transition-transform duration-700 group-hover:scale-110"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                    <div className="absolute bottom-4 left-4 text-white">
-                      <Badge variant="secondary" className="mb-2">{item.category}</Badge>
+                <Link to={`/portfolio/${item.id}`}>
+                  <div className="relative overflow-hidden">
+                    <img 
+                      src={item.image} 
+                      alt={item.title}
+                      className="w-full h-64 object-cover transition-transform duration-700 group-hover:scale-110"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                      <div className="absolute bottom-4 left-4 text-white">
+                        <Badge variant="secondary" className="mb-2">{item.category}</Badge>
+                        <div className="flex items-center space-x-2">
+                          <span className="text-sm">Lihat Detail</span>
+                          <ArrowRight className="h-4 w-4" />
+                        </div>
+                      </div>
                     </div>
                   </div>
-                </div>
-                <CardHeader>
-                  <CardTitle className="text-xl font-bold text-gray-900">{item.title}</CardTitle>
-                  <CardDescription className="text-gray-600">{item.description}</CardDescription>
-                </CardHeader>
+                  <CardHeader>
+                    <CardTitle className="text-xl font-bold text-gray-900 group-hover:text-[#E50914] transition-colors">{item.title}</CardTitle>
+                    <CardDescription className="text-gray-600">{item.description}</CardDescription>
+                  </CardHeader>
+                </Link>
               </Card>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Testimonials Section */}
+      {/* Blog Preview Section */}
       <section className="py-20 bg-[#F4F4F4]">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-16 animate-on-scroll">
+            <h2 className="text-4xl font-bold text-gray-900 mb-4">Blog & Edukasi</h2>
+            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+              Tips dan insights terbaru seputar digital marketing untuk UMKM Indonesia
+            </p>
+          </div>
+          <div className="grid md:grid-cols-3 gap-8 mb-12">
+            {recentArticles.slice(0, 3).map((article, index) => (
+              <Card 
+                key={article.id} 
+                className="animate-on-scroll overflow-hidden border-0 shadow-lg hover:shadow-xl transition-all duration-300 group bg-white"
+                style={{animationDelay: `${index * 200}ms`}}
+              >
+                <Link to={`/blog/${article.slug}`}>
+                  <div className="relative overflow-hidden">
+                    <img 
+                      src={article.featuredImage} 
+                      alt={article.title}
+                      className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute top-4 left-4">
+                      <Badge className="bg-[#E50914] text-white text-xs">
+                        {article.category.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                      </Badge>
+                    </div>
+                  </div>
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-lg font-bold text-gray-900 group-hover:text-[#E50914] transition-colors leading-tight">
+                      {article.title}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <CardDescription className="text-gray-600 mb-4 line-clamp-2">
+                      {article.excerpt}
+                    </CardDescription>
+                    <div className="flex items-center justify-between text-sm text-gray-500">
+                      <span>{article.readTime}</span>
+                      <div className="flex items-center space-x-1">
+                        <span>Baca selengkapnya</span>
+                        <ArrowRight className="h-4 w-4" />
+                      </div>
+                    </div>
+                  </CardContent>
+                </Link>
+              </Card>
+            ))}
+          </div>
+          <div className="text-center animate-on-scroll">
+            <Button asChild className="bg-[#E50914] hover:bg-[#C4070F] text-white">
+              <Link to="/blog">
+                <ExternalLink className="h-4 w-4 mr-2" />
+                Lihat Semua Artikel
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials Section */}
+      <section className="py-20">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16 animate-on-scroll">
             <h2 className="text-4xl font-bold text-gray-900 mb-4">Testimoni Klien</h2>
@@ -247,7 +317,7 @@ export const Home = () => {
       </section>
 
       {/* About Section */}
-      <section id="about" className="py-20">
+      <section id="about" className="py-20 bg-[#F4F4F4]">
         <div className="container mx-auto px-4">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div className="animate-on-scroll">
@@ -278,7 +348,7 @@ export const Home = () => {
       </section>
 
       {/* Contact Section */}
-      <section id="contact" className="py-20 bg-[#F4F4F4]">
+      <section id="contact" className="py-20">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16 animate-on-scroll">
             <h2 className="text-4xl font-bold text-gray-900 mb-4">{mockData.contact.title}</h2>
